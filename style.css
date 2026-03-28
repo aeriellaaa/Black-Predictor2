@@ -1,0 +1,33 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap');
+
+body {
+  background-color: #f7f5f2;
+  font-family: 'DM Sans', sans-serif;
+  text-align: center;
+}
+
+button {
+  padding: 12px 28px;
+  font-size: 15px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  background: #1a1a1a;
+  color: white;
+  border: none;
+  border-radius: 100px;
+  cursor: pointer;
+  letter-spacing: 0.1px;
+  transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+button:hover {
+  background: #333;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+
+button:active {
+  transform: scale(0.98);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}

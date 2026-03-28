@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error 203 | GridOS Hyper-Twin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@300;800&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            background: #010409;
+            color: #f8fafc;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow: hidden;
+        }
+
+        .glass {
+            background: rgba(10, 15, 25, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        #boot-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: #010409;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: 1s ease-in-out;
+        }
+
+        .pathway-glow {
+            filter: drop-shadow(0 0 8px #22d3ee);
+        }
+
+        .city-label {
+            position: absolute;
+            padding: 4px 8px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid #22d3ee;
+            color: #22d3ee;
+            font-family: 'JetBrains Mono';
+            font-size: 9px;
+            pointer-events: none;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body class="p-4 md:p-6">
+
+    <div id="boot-screen">
+        <div class="relative">
+            <div class="w-24 h-24 border-4 border-cyan-500/20 border-t-cyan-500 rounded-full animate-spin"></div>
+            <div class="absolute inset-0 flex items-center justify-center font-black italic text-cyan-400">203</div>
+        </div>
+        <h2 class="mt-8 text-xl font-black tracking-[0.5em] uppercase">Initializing Twin</h2>
+        <button onclick="ignite()"
+            class="mt-6 px-10 py-4 bg-white text-black font-black rounded-full hover:bg-cyan-400 transition-all active:scale-95 shadow-2xl">ESTABLISH
+            UPLINK</button>
+    </div>
+
+    <div class="max-w-[1600px] mx-auto h-screen flex flex-col">
+        <header class="flex justify-between items-end mb-6">
+            <div class="flex items-center gap-6">
+                <div class="h-16 w-1 bg-cyan-500 shadow-[0_0_20px_#22d3ee]"></div>
+                <div>
+                    <h1 class="text-4xl font-black italic tracking-tighter uppercase leading-none">GridOS <span
+                            class="text-cyan-500">v4.2</span></h1>
+                    <div class="flex items-center gap-2 mt-2">
+                        <span
+                            class="px-2 py-0.5 bg-cyan-500/10 border border-cyan-500/30 text-[9px] mono text-cyan-400 rounded">LIVE
+                            SAT-LINK</span>
+                        <p id="geo-tag" class="text-[10px] mono text-gray-500 uppercase tracking-widest">Detecting
+                            Location...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hidden lg:flex gap-4">
+                <div class="glass p-4 rounded-2xl border-l-4 border-green-500">
+                    <p class="text-[9px] mono text-gray-500 uppercase">Est. Revenue</p>
+                    <p id="live-cash" class="text-2xl font-black text-green-400">₹ 0.00</p>
+                </div>
+                <div class="glass p-4 rounded-2xl border-l-4 border-cyan-500">
+                    <p class="text-[9px] mono text-gray-500 uppercase">Grid Stress</p>
+                    <p id="live-stress" class="text-2xl font-black text-cyan-400">0.0%</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-12 gap-6 flex-grow pb-8">
+            <div class="col-span-12 lg:col-span-9 relative glass rounded-[3rem] overflow-hidden border border-white/5">
+                <div id="three-canvas" class="w-full h-full cursor-move"></div>
+
+                <div class="absolute top-8 left-8 flex flex-col gap-4">
+                    <div class="glass p-4 rounded-2xl border border-cyan-500/20">
+                        <p class="text-[10px] mono text-cyan-500 font-bold mb-1">PROBABILISTIC FORECAST</p>
+                        <p class="text-xs text-gray-400">Outage Risk: <span id="risk-pct"
+                                class="text-white font-bold">0%</span></p>
+                        <div class="w-32 h-1 bg-gray-800 rounded-full mt-2 overflow-hidden">
+                            <div id="risk-bar" class="h-full bg-cyan-500 transition-all duration-1000"
+                                style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="absolute bottom-8 left-8 right-8 flex justify-between items-end">
+                    <div class="glass p-5 rounded-3xl max-w-xs">
+                        <p class="text-[10px] font-black text-gray-500 uppercase mb-2">Claude 3.5 AI Insight</p>
+                        <p id="oracle-bubble" class="text-sm font-medium leading-relaxed italic text-gray-300">
+                            "System standby. Waiting for grid handshake..."
+                        </p>
+                    </div>
+                    <div class="text-right glass p-5 rounded-3xl">
+                        <p class="text-[10px] mono text-gray-500 uppercase">TNEB like Frequency</p>
+                        <p id="live-hz" class="text-4xl font-black italic text-white">00.00<span
+                                class="text-lg font-light text-cyan-500">Hz</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-span-12 lg:col-span-3 space-y-6">
+                <div class="glass p-6 rounded-[2.5rem] h-full flex flex-col">
+                    <h3 class="text-xs font-black uppercase tracking-widest text-gray-500 mb-6">Real-Time Log</h3>
+                    <div id="event-feed" class="flex-grow space-y-4 mono text-[10px] text-cyan-700/60 overflow-hidden">
+                    </div>
+                    <div class="mt-6">
+                        <button onclick="injectFault()"
+                            class="w-full py-4 bg-rose-600/10 border border-rose-600/30 text-rose-500 font-bold rounded-2xl hover:bg-rose-600 hover:text-white transition-all">
+                            SIMULATE GRID FAULT
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let scene, camera, renderer, buildings = [], gridLines;
+
+        async function ignite() {
+            document.getElementById('boot-screen').style.transform = 'translateY(-100%)';
+            init3D();
+            startDataStream();
+
+            // Real-time Geo
+            try {
+                const res = await fetch('https://ipapi.co/json/');
+                const data = await res.json();
+                document.getElementById('geo-tag').innerText = `${data.city}, ${data.country_code} • ${data.latitude.toFixed(2)}N ${data.longitude.toFixed(2)}E`;
+            } catch (e) { document.getElementById('geo-tag').innerText = "KATTANKULATHUR, IN • 12.82N 80.04E"; }
+        }
+
+        function init3D() {
+            const container = document.getElementById('three-canvas');
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+
+            // Digital Grid Floor
+            const gridHelper = new THREE.GridHelper(100, 40, 0x22d3ee, 0x0a101a);
+            scene.add(gridHelper);
+
+            // Create Actual "Real-Look" Buildings
+            for (let i = 0; i < 40; i++) {
+                const w = Math.random() * 1.5 + 0.8;
+                const h = Math.random() * 5 + 2;
+                const d = Math.random() * 1.5 + 0.8;
+
+                // Building Body
+                const geometry = new THREE.BoxGeometry(w, h, d);
+                const material = new THREE.MeshPhongMaterial({
+                    color: 0x0a0f1a,
+                    emissive: 0x22d3ee,
+                    emissiveIntensity: 0.1,
+                    shininess: 100
+                });
+                const b = new THREE.Mesh(geometry, material);
+
+                // Position in neighborhood blocks
+                b.position.set(
+                    (Math.random() - 0.5) * 40,
+                    h / 2,
+                    (Math.random() - 0.5) * 40
+                );
+
+                // Window Wireframe (Detailing)
+                const wire = new THREE.LineSegments(
+                    new THREE.EdgesGeometry(geometry),
+                    new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.2 })
+                );
+                b.add(wire);
+
+                scene.add(b);
+                buildings.push(b);
+            }
+
+            // Lighting
+            const light = new THREE.PointLight(0x22d3ee, 1, 100);
+            light.position.set(10, 20, 10);
+            scene.add(light);
+            scene.add(new THREE.AmbientLight(0x404040, 2));
+
+            camera.position.set(20, 15, 20);
+            camera.lookAt(0, 0, 0);
+
+            function animate() {
+                requestAnimationFrame(animate);
+                scene.rotation.y += 0.001; // Slow city rotation
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        function startDataStream() {
+            setInterval(() => {
+                const hz = (49.90 + Math.random() * 0.2).toFixed(2);
+                const risk = Math.floor(Math.random() * 15) + 5;
+                const savings = (Math.random() * 100 + 12450).toFixed(2);
+
+                document.getElementById('live-hz').innerHTML = `${hz}<span class="text-lg font-light text-cyan-500 ml-1">Hz</span>`;
+                document.getElementById('risk-pct').innerText = risk + "%";
+                document.getElementById('risk-bar').style.width = (risk * 2) + "%";
+                document.getElementById('live-cash').innerText = "₹ " + parseFloat(savings).toLocaleString('en-IN');
+                document.getElementById('live-stress').innerText = (risk * 0.8).toFixed(1) + "%";
+
+                if (Math.random() > 0.7) {
+                    const logs = ["Packet received from TNEB-4", "Solar inverter handshake", "Phase-3 balanced", "Weather sync: 32°C"];
+                    addLog(logs[Math.floor(Math.random() * logs.length)]);
+                }
+            }, 2500);
+        }
+
+        function addLog(msg) {
+            const f = document.getElementById('event-feed');
+            const d = document.createElement('div');
+            d.innerHTML = `<span class="text-cyan-500 font-bold">>></span> ${msg}`;
+            f.prepend(d);
+            if (f.children.length > 12) f.lastChild.remove();
+        }
+
+        function injectFault() {
+            document.getElementById('risk-pct').innerText = "98%";
+            document.getElementById('risk-bar').style.backgroundColor = "#fb7185";
+            document.getElementById('risk-bar').style.width = "98%";
+            document.getElementById('oracle-bubble').innerText = "CRITICAL: Phase imbalance at SRM Node Sector 4. Inverter bypass initiated. Saving target: ₹1,200.";
+            buildings.forEach(b => b.material.emissive.setHex(0xfb7185));
+            setTimeout(() => {
+                buildings.forEach(b => b.material.emissive.setHex(0x22d3ee));
+                document.getElementById('risk-bar').style.backgroundColor = "#22d3ee";
+            }, 4000);
+        }
+    </script>
+</body>
+
+</html>
